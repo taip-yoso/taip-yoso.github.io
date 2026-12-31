@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>お正月ルーレット</title>
+<meta name="description" content="順番に回して、最初にはずれた人が罰ゲーム。1〜6人で遊べます。"><meta name="theme-color" content="#1d4038"><meta property="og:type" content="website"><meta property="og:title" content="お正月ルーレット"><meta property="og:description" content="順番に回して、最初にはずれた人が罰ゲーム。1〜6人で遊べます。"><meta property="og:url" content="https://taip-yoso.github.io/shogatsu/"><meta property="og:image" content="https://taip-yoso.github.io/shogatsu/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://taip-yoso.github.io/shogatsu/og.png">
+<style>
+/* 上に点数のはしご (上限なし)、まん中に「あたりの%」を決めるルーレット、そのあと同じ場所にポチ袋が並ぶ。朱は「いまの点数」と「はずれ」だけ。 */
+:root{
+  --matsu:#1d4038; --matsu2:#28524a; --matsu3:#3a6a60; --kami:#fbf7ec; --sumi:#20302c; --usu:#bcd2ca; --shu:#d8492f; --shu2:#a93520; --kin:#e9c46a;
+  --display:"HGMaruGothicMPRO","Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI",sans-serif;
+  --body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
+html{background:var(--matsu)}
+body{background:var(--matsu);color:var(--kami);font-family:var(--body);font-size:18px;line-height:1.6;min-height:100%;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 24px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-family:var(--display);font-size:clamp(21px,5.4vw,30px);margin:0;line-height:1.25}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--kin);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+.small{background:var(--matsu2);padding:8px 14px;font-size:15px;white-space:nowrap}
+.kimari,.koe,.osu small,.pochi p{word-break:auto-phrase;overflow-wrap:anywhere;line-break:strict}
+/* はしご */
+.hashigo{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,2vw,14px);list-style:none;margin:0;padding:0;align-items:end}
+.hashigo li{background:var(--matsu2);border-radius:8px;text-align:center;padding:22px 2px 9px;position:relative;font-weight:700;font-size:clamp(14px,3.8vw,21px);font-variant-numeric:tabular-nums;color:var(--usu);transition:transform .25s,background .25s}
+.hashigo li::before{content:"";position:absolute;inset:0 0 auto;height:13px;border-radius:8px 8px 0 0;background:var(--matsu3)}
+.hashigo li.sumi{background:var(--kami);color:var(--sumi)}
+.hashigo li.sumi::before{background:var(--kin)}
+.hashigo li.ima{background:var(--shu);color:#fff;transform:translateY(-6px) scale(1.05)}
+.hashigo li.ima::before{background:var(--shu2)}
+/* 右端: まだ上がある、のしるし */
+.hashigo{grid-template-columns:repeat(6,1fr)}
+.hashigo .motto{background:none;border:2px dashed var(--kin);color:var(--kin);padding:18px 0 7px;font-size:clamp(12px,3.2vw,19px);white-space:nowrap}
+.hashigo .motto::before{display:none}
+.goukei{font-weight:700;color:var(--kin)}
+.satsu .koin{width:66px;height:66px;margin-left:-33px;border-radius:50%;padding:0;place-items:center;font-size:19px}
+.satsu .k1000{background:#fbf7ec;border-color:var(--shu)}
+.satsu .k500{background:#e9c46a;border-color:#a88528}
+.satsu .k100{background:#d7dde0;border-color:#8b979c}
+/* なかま (たいせん) */
+.batsu{margin:0;background:var(--kami);color:var(--shu2);border-radius:14px;padding:16px 14px;text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(22px,6vw,32px);line-height:1.35;word-break:auto-phrase;overflow-wrap:anywhere;line-break:strict}
+.osu .small.hiroi{min-height:0;font-size:16px;padding:9px;background:var(--matsu2);font-family:var(--body)}
+.nannin{margin:0;text-align:center;font-size:16px;color:var(--kin);font-weight:700}
+.osu button,.junban li{word-break:auto-phrase}
+.mei{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.mei .small{padding:0 16px;min-height:58px;font-weight:700}
+.nakama{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.nakama li{background:var(--matsu2);border-radius:10px;padding:5px 12px;font-size:16px;line-height:1.35;text-align:center;font-weight:700}
+.nakama li small{display:block;font-weight:400;font-size:14px;color:var(--usu);font-variant-numeric:tabular-nums}
+.nakama li.ima{background:var(--kami);color:var(--sumi);outline:3px solid var(--kin)}.nakama li.ima small{color:var(--sumi)}
+.nakama li.sumi{opacity:.62}
+.nakama li.ri{box-shadow:inset 0 0 0 2px var(--shu)}.nakama li.ri small{color:var(--kin)}.nakama li.ima.ri small{color:var(--shu2);font-weight:700}
+.junban li.seikou{background:var(--kin);color:var(--sumi)}
+.nakama li button{background:none;padding:0 0 0 10px;font-size:17px;color:var(--usu)}
+.junban{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.junban li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:var(--matsu2);border-radius:12px;padding:12px 18px;font-family:var(--display);font-weight:700;font-size:clamp(19px,5vw,26px)}
+.junban li.make{background:var(--shu);color:#fff;font-size:clamp(23px,6vw,32px)}
+.junban li span{min-width:0;overflow-wrap:anywhere}
+.junban small{display:block;font-family:var(--body);font-weight:400;font-size:14px}
+/* ルーレット */
+.ba{display:grid;place-items:center;min-height:clamp(250px,72vw,320px)}
+.wa{position:relative;width:clamp(240px,70vw,310px);aspect-ratio:1}
+.wa svg{width:100%;height:100%;display:block;transition:transform 2s cubic-bezier(.1,.75,.15,1)}
+.wa::before{content:"";position:absolute;left:50%;top:-6px;margin-left:-15px;border:15px solid transparent;border-top:28px solid var(--shu);border-bottom:0;z-index:2;filter:drop-shadow(0 2px 0 var(--matsu))}
+.wa svg text{font-family:var(--display);font-weight:700}
+/* ポチ袋 */
+.narabi{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,2.2vw,16px);width:100%;max-width:560px}
+.narabi.futatsu{grid-template-columns:1fr 1fr;max-width:320px;gap:28px}
+.narabi button{background:var(--kami);color:var(--sumi);border-radius:8px;aspect-ratio:3/4;position:relative;font-family:var(--display);font-weight:700;font-size:clamp(20px,5.6vw,32px);padding:14px 0 0;overflow:hidden;transition:transform .2s,opacity .3s}
+.narabi button::before{content:"";position:absolute;inset:0 0 auto;height:20%;background:var(--kin)}
+.narabi.futatsu button{font-size:44px}
+.narabi button:hover:not(:disabled){transform:translateY(-5px)}
+.narabi button:disabled{opacity:1}
+.narabi .usui{opacity:.42!important}
+.narabi .atari{background:var(--kin)}
+.narabi .hazure{background:var(--matsu3);color:var(--usu)}
+.narabi .hazure::before{background:var(--matsu2)}
+.narabi .mine{outline:5px solid var(--kami);outline-offset:3px;transform:scale(1.06)}
+.narabi small{font-size:.62em;display:block}
+.narabi:not(.futatsu) .kekka{font-size:clamp(15px,4.1vw,22px)}
+.koe{text-align:center;font-family:var(--display);font-size:clamp(20px,5.4vw,28px);font-weight:700;margin:0;min-height:2.6em;display:grid;place-items:center;text-wrap:balance;line-height:1.3}
+.osu{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.osu button{padding:16px 10px;font-family:var(--display);font-weight:700;font-size:clamp(21px,6vw,30px);line-height:1.25;min-height:92px}
+.osu small{display:block;font-family:var(--body);font-weight:400;font-size:15px;margin-top:4px}
+.kami{background:var(--kami);color:var(--sumi)}
+.shu{background:var(--shu);color:#fff}
+.hiroi{grid-column:1/-1}
+/* はじめ */
+.hajime{display:flex;flex-direction:column;gap:18px}
+.kimari{margin:0;padding-left:1.5em;display:grid;gap:6px}
+label{display:grid;gap:6px;font-weight:700}
+input{font:inherit;font-size:22px;padding:12px 14px;border-radius:12px;border:3px solid var(--matsu3);background:var(--kami);color:var(--sumi);width:100%}
+.kiroku{border-top:2px dashed var(--matsu3);padding-top:14px;display:grid;gap:8px}
+.kiroku h2{font-size:18px;margin:0}
+.kiroku ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.kiroku li{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.kiroku li span:first-child{min-width:0;overflow-wrap:anywhere}
+/* おわり */
+.fukuro{display:flex;flex-direction:column;align-items:center;padding-top:96px}
+.satsu{position:relative;width:min(250px,70vw);height:0}
+.satsu span{position:absolute;left:50%;bottom:-26px;width:150px;height:74px;margin-left:-75px;background:#e6efe6;color:var(--sumi);border:2px solid #9db7a8;border-radius:5px;display:grid;place-items:start center;padding-top:5px;font-weight:700;font-size:20px;animation:deru .6s cubic-bezier(.2,1.3,.4,1) backwards;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+@keyframes deru{from{transform:translate(0,60px)}}
+.pochi{position:relative;z-index:1;width:min(250px,70vw);background:var(--shu);color:#fff;border-radius:10px;padding:26px 14px 20px;text-align:center}
+.pochi p{margin:0;font-size:17px}
+.pochi strong{font-family:var(--display);display:block;font-size:clamp(40px,11vw,52px);line-height:1.2;font-variant-numeric:tabular-nums}
+@media (max-width:340px){.osu{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 横長で背の低い画面 (ノートパソコン) では、スクロールなしで全部入れる */
+@media (min-width:700px) and (max-height:760px){
+  body{padding-block:10px 10px}.wrap,.hajime{gap:11px}h1{font-size:24px}
+  .hashigo li{padding:18px 2px 5px;font-size:18px}.hashigo .motto{padding:11px 0 8px}.ba{min-height:234px}.wa{width:234px}
+  .narabi{max-width:440px;gap:12px}.narabi.futatsu{max-width:250px}.narabi button{font-size:26px}.narabi:not(.futatsu) .kekka{font-size:18px}
+  .koe{min-height:1.4em;font-size:24px}.osu button{min-height:74px;padding:9px 10px;font-size:25px}
+  .kimari{gap:1px}input{padding:7px 14px}.fukuro{padding-top:70px}
+}
+</style>
+</head><body>
+<div class="wrap">
+  <header><h1>お正月ルーレット</h1><button class="small" id="oto" type="button" aria-pressed="true">音 あり</button></header>
+  <section class="hajime" id="hajime">
+    <ol class="kimari">
+      <li>1人ずつ順番に、ルーレットを回す。出た％が当たりの割合。</li>
+      <li>袋を1つ選ぶ。当たれば点数アップ。★で当たると2段アップ。</li>
+      <li><b>最初にはずれた人が罰ゲーム。</b>そこで終わり。</li>
+      <li>1回当たれば、降りてもいい（100点になる）。残り2人になったら降りられない。</li>
+      <li>負けた人は、次の回に負けなければ点数が2倍。</li>
+      <li>1人でも遊べる。はずれる前に「やめる」で点数を確定。</li>
+    </ol>
+    <div class="mei"><label for="namae">名前<input id="namae" maxlength="8" autocomplete="off"></label><button class="small" id="tasu" type="button">仲間を追加</button></div>
+    <ul class="nakama" id="nakama" hidden></ul>
+    <p class="nannin" id="nannin" role="status"></p>
+    <div class="osu"><button class="shu" id="honban" type="button">本番</button><button class="kami" id="renshu" type="button">練習<small>記録に残りません</small></button></div>
+    <div class="kiroku" id="kiroku" hidden><h2>本番の記録</h2><ul id="ichiran"></ul><button class="small" id="kesu" type="button" style="justify-self:start">記録を消す</button></div>
+  </section>
+  <section id="asobi" class="hajime" hidden>
+    <ul class="hashigo" id="hashigo"></ul>
+    <ul class="nakama" id="minna" hidden></ul>
+    <div class="ba"><div class="wa" id="wa"></div><div class="narabi" id="narabi" hidden></div></div>
+    <p class="koe" id="koe" role="status"></p>
+    <div class="osu" id="osu"></div>
+  </section>
+  <section id="juni" class="hajime" hidden>
+    <p class="koe" id="yusho" role="status"></p>
+    <p class="batsu" id="batsu"></p>
+    <div class="osu"><button class="small hiroi" id="betsu" type="button">別の罰ゲームにする</button></div>
+    <ol class="junban" id="junban"></ol>
+    <div class="osu"><button class="shu" id="mata" type="button">もう一度<small>同じメンバーで</small></button><button class="kami" id="modoru2" type="button">最初に戻る</button></div>
+  </section>
+  <section id="owari" class="hajime" hidden>
+    <div class="fukuro"><div class="satsu" id="satsu"></div><div class="pochi"><p id="dare"></p><strong id="ikura"></strong><p id="hitokoto"></p></div></div>
+    <p class="koe" id="matome" role="status"></p>
+    <div class="osu"><button class="kami hiroi" id="modoru" type="button">最初に戻る</button></div>
+  </section>
+</div>
+<script>
+(function(){
+  /* 勝つほど下の行のルーレットになる (あたりの%)。最後の行がずっと続く = 上限なし。変える時はここだけ。 */
+  var WA=[[100,90,90,80],[90,80,90,80],[90,80,80,70],[80,70,90,60],[80,70,80,50],[80,60,70,50],[70,50,80,40],[70,50,60,40],[60,50,70,20],[60,30,50,20],[50,20,30,10]].map(function(a){return a.concat(a)});
+  /* 罰ゲーム。ふやす・かえる時はここ */
+  var BATSU=['好きな動物のものまね','変顔で10秒','今年の目標を大きな声で','好きな食べ物を3つ、早口で','みんなの良いところを1つずつ言う','早口言葉を3回','次の回まで、語尾に「ワン」','一発ギャグ','みんなにお茶をいれる','好きな歌をサビだけ歌う','片足立ちで20秒','次の回まで敬語で話す'];
+  /* てんすうの はしご。最後より上は 1,000点ずつ、ずっと続く。HOSHI = ★の場所 (8つのうち1つ) */
+  var K=[100,200,300,500,700,1000,1500,2000,3000,4000,5000], HOSHI=2, KEY='oshogatsu_kiroku1';
+  var gaku=function(d){return d<K.length?K[d]:K[K.length-1]+1000*(d-K.length+1)};
+  var $=function(i){return document.getElementById(i)}, yen=function(n){return n.toLocaleString('ja-JP')+'点'};
+  var s={d:0,hoshi:false,hon:false,name:'',busy:false,p:0}, oto=true, ac=null, kesuT=null, mem=[], P=null, cur=0, L=[], RI={};
+  function rnd(n){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+  function yomu(){try{return JSON.parse(localStorage.getItem(KEY))||mem}catch(e){return mem}}
+  function kaku(l){mem=l;try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}}
+  function naru(f,d,v){if(!oto)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();f.forEach(function(h,i){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(Array.isArray(d)?d[i]:i*d),l=Array.isArray(d)?.06:d*1.6;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(v||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+l+.02)})}catch(e){}}
+  function mise(id){['hajime','asobi','owari','juni'].forEach(function(x){$(x).hidden=x!==id});window.scrollTo(0,0)}
+  function dan(){return WA[Math.min(WA.length-1,s.d)]}
+  function hashigo(){var u=$('hashigo'),h=Math.max(0,s.d-2);u.textContent='';for(var v=h;v<h+5;v++){var l=document.createElement('li');l.textContent=gaku(v).toLocaleString('ja-JP');l.className=v===s.d?'ima':v<s.d?'sumi':'';u.appendChild(l)}var g=document.createElement('li');g.className='motto';g.textContent='もっと！';u.appendChild(g)}
+  function botan(a){var o=$('osu');o.textContent='';a.forEach(function(b){var e=document.createElement('button');e.type='button';e.className=b.c;e.textContent=b.t;if(b.s){var m=document.createElement('small');m.textContent=b.s;e.appendChild(m)}e.onclick=b.f;o.appendChild(e)})}
+  function kiroku(){var l=yomu();$('kiroku').hidden=!l.length;var u=$('ichiran');u.textContent='';var g={},jun=[];l.forEach(function(r){if(!g[r.n]){g[r.n]={k:0,c:0};jun.push(r.n)}g[r.n].k+=r.k;g[r.n].c++});jun.forEach(function(n){var i=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');i.className='goukei';a.textContent=n+' 合計（'+g[n].c+'回）';b.textContent=yen(g[n].k);i.append(a,b);u.appendChild(i)});l.forEach(function(r){var i=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=r.n+'  ('+r.t+')';b.textContent=yen(r.k);i.append(a,b);u.appendChild(i)})}
+  function iro(p){return p>=70?['#fbf7ec','#20302c']:p>=50?['#e9c46a','#20302c']:['#d8492f','#ffffff']}
+  function wa(){
+    var d=dan(),N=d.length,x='<svg viewBox="-104 -104 208 208" role="img" aria-label="ルーレット"><circle r="103" fill="#28524a"/>';
+    for(var i=0;i<N;i++){var a=(i-.5)*2*Math.PI/N-Math.PI/2,b=a+2*Math.PI/N,c=iro(d[i]),f=function(t){return (97*Math.cos(t)).toFixed(2)+' '+(97*Math.sin(t)).toFixed(2)};
+      x+='<path d="M0 0L'+f(a)+'A97 97 0 0 1 '+f(b)+'Z" fill="'+c[0]+'" stroke="#1d4038" stroke-width="2"/><g transform="rotate('+i*360/N+')"><text y="-62" text-anchor="middle" font-size="25" fill="'+c[1]+'">'+d[i]+'<tspan font-size="14">%</tspan></text>'+(i===HOSHI?'<text y="-34" text-anchor="middle" font-size="24" fill="#d8492f" stroke="#fff" stroke-width="3" paint-order="stroke">★</text>':'')+'</g>'}
+    $('wa').innerHTML=x+'<circle r="17" fill="#1d4038"/><circle r="9" fill="#e9c46a"/></svg>';$('wa').hidden=false;$('narabi').hidden=true;
+  }
+  function junbi(){s.busy=false;wa();$('koe').textContent='ルーレットを回そう！';botan([{t:'回す',s:'当たれば '+yen(gaku(s.d+1))+'・★なら '+yen(gaku(s.d+2)),c:'shu hiroi',f:mawasu}])}
+  function hito(h,n){return {d:0,hoshi:false,hon:h,name:n,busy:false,p:0,owari:''}}
+  function tasu(jidou){var k,n=$('namae').value.trim();if(L.length>=6)return;if(!n){if(!jidou)return;k=1;while(L.indexOf(k+'番さん')>=0)k++;n=k+'番さん'}var m=n;k=2;while(L.indexOf(m)>=0)m=n+k++;L.push(m);$('namae').value='';nakama()}
+  function nakama(){var u=$('nakama');u.hidden=!L.length;u.textContent='';L.forEach(function(n,i){var l=document.createElement('li'),b=document.createElement('button');l.textContent=n;b.type='button';b.textContent='×';b.setAttribute('aria-label',n+'を消す');b.onclick=function(){L.splice(i,1);nakama()};l.appendChild(b);u.appendChild(l)});$('tasu').disabled=L.length>=6;$('nannin').textContent=L.length>1?L.length+'人で対戦！':L.length?'あと1人で対戦になります':'「仲間を追加」を押すと増えます（名前はなくても大丈夫）'}
+  function hajimeru(h){
+    if(L.length)tasu();
+    if(L.length>1){P=L.map(function(n){var q=hito(h,n);q.ri=RI[h]===n;return q});cur=rnd(P.length)-1;mise('asobi');naru([523],.12);tsugi();return}
+    P=null;s=hito(h,L[0]||$('namae').value.trim());minna();hashigo();mise('asobi');junbi();naru([523],.12)}
+  /* リベンジ: 前の回に負けた人は、次の回に負けずに終わると 点数が2倍 (おりたら 100点のまま) */
+  function morau(q){return gaku(q.d)*(q.ri&&!q.owari?2:1)}
+  /* たいせん: 1かいずつ じゅんばんに 回す */
+  function minna(){var u=$('minna');u.hidden=!P;if(!P)return;u.textContent='';P.forEach(function(q){var l=document.createElement('li'),m=document.createElement('small');l.textContent=q.name;m.textContent=(q.ri&&!q.owari?'2倍 ':'')+yen(morau(q))+(q.owari==='orita'?' 降りた':q.owari?' はずれ':'');l.className=(q.owari?'sumi':q===s?'ima':'')+(q.ri&&!q.owari?' ri':'');l.appendChild(m);u.appendChild(l)})}
+  function tsugi(){
+    do{cur=(cur+1)%P.length}while(P[cur].owari);s=P[cur];s.busy=false;minna();hashigo();wa();$('koe').textContent=(s.ri?'リベンジ！ ':'')+s.name+'の番！';
+    var o=s.d>0&&P.filter(function(q){return !q.owari}).length>2,b=[{t:'回す',s:'はずれたら罰ゲーム！',c:'shu'+(o?'':' hiroi'),f:mawasu}];
+    if(o)b.push({t:'降りる',s:yen(K[0])+'で安全に逃げる',c:'kami',f:function(){if(s.busy)return;s.busy=true;s.owari='orita';s.d=0;botan([]);minna();naru([523,392],.14);$('koe').textContent=s.name+'は降りた！';setTimeout(tsugi,900)}});
+    botan(b)}
+  function juni(){
+    var m=P.filter(function(q){return q.owari==='hazure'})[0],z=P.filter(function(q){return q!==m}).sort(function(a,b){return morau(b)-morau(a)}),u=$('junban');u.textContent='';
+    [m].concat(z).forEach(function(q){var l=document.createElement('li'),b=document.createElement('span'),c=document.createElement('span'),t=q===m,x=document.createElement('small'),v=!t&&q.ri&&!q.owari;l.className=t?'make':v?'seikou':'';b.textContent=q.name;x.textContent=t?'次はリベンジ（2倍）':v?'リベンジ成功！ 2倍':'';if(x.textContent)b.appendChild(x);c.textContent=t?'罰ゲーム':yen(morau(q));l.append(b,c);u.appendChild(l);if(q.hon)noko(q,t?0:morau(q))});RI[m.hon]=m.name;
+    $('yusho').textContent=m.name+'の負け！ 罰ゲームは…';$('batsu').textContent=BATSU[rnd(BATSU.length)];naru([330,262,196],.18);mise('juni');$('mata').focus()}
+  function noko(q,k){var d=new Date(),l=yomu().slice();l.push({n:q.name||'名前なし',k:k,t:(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)});kaku(l)}
+  function mawasu(){
+    if(s.busy)return;s.busy=true;botan([]);$('koe').textContent='ドキドキ…';
+    var d=dan(),i=rnd(d.length),e=$('wa').firstChild,k=360/d.length,zure=(rnd(61)-30)/100*k;s.p=d[i];s.hoshi=i===HOSHI;
+    e.getBoundingClientRect();e.style.transform='rotate('+(360*6-i*k+zure)+'deg)';
+    var T=[],F=[];for(var j=0;j<26;j++){T.push(1.9*(1-Math.pow(1-j/26,.45)));F.push(880)}T.reverse();T=T.map(function(t){return 1.9-t});naru(F,T,.06);
+    setTimeout(function(){naru(s.p>=70?[659,784]:s.p>=50?[587,587]:[392,330],.13);$('koe').textContent=(s.hoshi?'★チャンス！ ':'今回は ')+s.p+'%！';setTimeout(naraberu,900)},2100);
+  }
+  function naraberu(){
+    var n=s.p===50?2:10,at=n*s.p/100,z=[],i,j,t;for(i=0;i<n;i++)z.push(i<at);for(i=n-1;i>0;i--){j=rnd(i+1);t=z[i];z[i]=z[j];z[j]=t}
+    var u=$('narabi');u.textContent='';u.className='narabi'+(n===2?' futatsu':'');
+    z.forEach(function(a,x){var b=document.createElement('button');b.type='button';b.textContent=x+1;b.setAttribute('aria-label',(x+1)+'番の袋');b.onclick=function(){erabu(x,z)};u.appendChild(b)});
+    $('wa').hidden=true;u.hidden=false;s.busy=false;
+    $('koe').textContent=n===2?'2つのうち1つが当たり！ どっち？':at===10?'全部当たり！ 好きなのをどうぞ！':'10個のうち '+at+'個が当たり！ どれにする？';
+  }
+  function erabu(x,z){
+    if(s.busy)return;s.busy=true;var b=[].slice.call($('narabi').children);b.forEach(function(e){e.disabled=true});b[x].classList.add('mine');$('koe').textContent=(x+1)+'番！ さあ、どうかな…';
+    setTimeout(function(){
+      ake(b[x],z[x]);
+      var owaru=false;
+      if(z[x]){s.d+=s.hoshi?2:1;hashigo();naru(s.hoshi||gaku(s.d)>=5000?[523,659,784,1047]:[523,659,784],.11);$('koe').textContent=(s.hoshi?'★で2段アップ！ ':'当たり！ ')+yen(gaku(s.d))+'になりました！'}
+      else{owaru=true;s.d=0;if(!P)hashigo();naru([330,262,196],.18);$('koe').textContent='残念！ はずれ…'}
+      setTimeout(function(){
+        b.forEach(function(e,i){if(i!==x){ake(e,z[i]);e.classList.add('usui')}});
+        if(P){if(owaru)s.owari='hazure';minna();setTimeout(owaru?juni:tsugi,owaru?1800:900);return}
+        if(owaru){setTimeout(function(){owari(false)},2000);return}
+        setTimeout(function(){s.busy=false;$('koe').textContent='今 '+yen(gaku(s.d))+'。どうする？';
+        var d=dan();botan([{t:'続ける',s:'次は '+Math.min.apply(null,d)+'〜'+Math.max.apply(null,d)+'%・はずれは '+yen(K[0]),c:'kami',f:function(){if(!s.busy)junbi()}},{t:'やめる',s:yen(gaku(s.d))+' ゲット',c:'shu',f:function(){if(!s.busy)owari(true)}}])},300);
+      },500);
+    },700);
+  }
+  function ake(e,a){e.classList.add(a?'atari':'hazure','kekka');e.textContent=a?'当たり':'はずれ'}
+  function owari(kachi){
+    $('dare').textContent=s.hon?((s.name||'あなた')+' の点数'):'練習の結果';$('ikura').textContent=yen(gaku(s.d));
+    $('hitokoto').textContent=!kachi?'残念！ ナイスチャレンジ！':gaku(s.d)>=5000?'すごい！ 伝説です！':'いいところでやめました';
+    $('matome').textContent=s.hon?'記録に残りました':'次は本番でやってみよう';
+    var b=$('satsu');b.textContent='';var g=gaku(s.d),o=[];[1000,500,100].forEach(function(t){while(g>=t){o.push(t);g-=t}});var n=o.length;for(var i=0;i<n;i++){var e=document.createElement('span'),m=i-(n-1)/2;e.textContent=o[i];e.className='koin k'+o[i];e.style.setProperty('--x',m*Math.min(34,150/Math.max(n-1,1))+'px');e.style.setProperty('--y',(-14+Math.abs(m)*Math.min(8,34/n))+'px');e.style.setProperty('--r',m*Math.min(9,36/n)+'deg');e.style.animationDelay=i*.13+'s';b.appendChild(e)}
+    if(s.hon)noko(s,gaku(s.d));
+    if(kachi)naru([523,659,784,1047],.14);mise('owari');$('modoru').focus();
+  }
+  $('honban').onclick=function(){hajimeru(true)};$('renshu').onclick=function(){hajimeru(false)};
+  $('modoru').onclick=$('modoru2').onclick=function(){$('namae').value='';if(!P)L=[];nakama();kiroku();mise('hajime')};
+  $('tasu').onclick=function(){tasu(true)};$('namae').onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();tasu()}};
+  $('betsu').onclick=function(){var a=$('batsu').textContent,b;do{b=BATSU[rnd(BATSU.length)]}while(b===a);$('batsu').textContent=b;naru([523,659],.1)};
+  $('mata').onclick=function(){hajimeru(P[0].hon)};
+  $('oto').onclick=function(){oto=!oto;this.textContent=oto?'音 あり':'音 なし';this.setAttribute('aria-pressed',oto)};
+  $('kesu').onclick=function(){var b=this;if(kesuT){clearTimeout(kesuT);kesuT=null;b.textContent='記録を消す';kaku([]);kiroku()}else{b.textContent='もう一度押すと消します';kesuT=setTimeout(function(){kesuT=null;b.textContent='記録を消す'},4000)}};
+  nakama();kiroku();
+})();
+</script>
+</body></html>
