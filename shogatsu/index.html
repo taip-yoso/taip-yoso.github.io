@@ -40,6 +40,7 @@ button:disabled{opacity:.35;cursor:default}
 .satsu .k500{background:#e9c46a;border-color:#a88528}
 .satsu .k100{background:#d7dde0;border-color:#8b979c}
 /* なかま (たいせん) */
+.batsu p{margin:0}.harau{margin-top:10px!important;padding-top:10px;border-top:2px dashed #d9cfae;color:var(--sumi);font-size:.78em}
 .batsu{margin:0;background:var(--kami);color:var(--shu2);border-radius:14px;padding:16px 14px;text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(22px,6vw,32px);line-height:1.35;word-break:auto-phrase;overflow-wrap:anywhere;line-break:strict}
 .osu .small.hiroi{min-height:0;font-size:16px;padding:9px;background:var(--matsu2);font-family:var(--body)}
 .nannin{margin:0;text-align:center;font-size:16px;color:var(--kin);font-weight:700}
@@ -123,7 +124,7 @@ input{font:inherit;font-size:22px;padding:12px 14px;border-radius:12px;border:3p
     <ol class="kimari">
       <li>1人ずつ順番に、ルーレットを回す。出た％が当たりの割合。</li>
       <li>袋を1つ選ぶ。当たれば点数アップ。★で当たると2段アップ。</li>
-      <li><b>最初にはずれた人が罰ゲーム。</b>そこで終わり。</li>
+      <li><b>最初にはずれた人が罰ゲーム。</b>みんなの点数の合計も払って、そこで終わり。</li>
       <li>1回当たれば、降りてもいい（100点になる）。残り2人になったら降りられない。</li>
       <li>負けた人は、次の回に負けなければ点数が2倍。</li>
       <li>1人でも遊べる。はずれる前に「やめる」で点数を確定。</li>
@@ -143,7 +144,7 @@ input{font:inherit;font-size:22px;padding:12px 14px;border-radius:12px;border:3p
   </section>
   <section id="juni" class="hajime" hidden>
     <p class="koe" id="yusho" role="status"></p>
-    <p class="batsu" id="batsu"></p>
+    <div class="batsu"><p id="batsu"></p><p class="harau" id="harau"></p></div>
     <div class="osu"><button class="small hiroi" id="betsu" type="button">別の罰ゲームにする</button></div>
     <ol class="junban" id="junban"></ol>
     <div class="osu"><button class="shu" id="mata" type="button">もう一度<small>同じメンバーで</small></button><button class="kami" id="modoru2" type="button">最初に戻る</button></div>
@@ -199,9 +200,9 @@ input{font:inherit;font-size:22px;padding:12px 14px;border-radius:12px;border:3p
     if(o)b.push({t:'降りる',s:yen(K[0])+'で安全に逃げる',c:'kami',f:function(){if(s.busy)return;s.busy=true;s.owari='orita';s.d=0;botan([]);minna();naru([523,392],.14);$('koe').textContent=s.name+'は降りた！';setTimeout(tsugi,900)}});
     botan(b)}
   function juni(){
-    var m=P.filter(function(q){return q.owari==='hazure'})[0],z=P.filter(function(q){return q!==m}).sort(function(a,b){return morau(b)-morau(a)}),u=$('junban');u.textContent='';
-    [m].concat(z).forEach(function(q){var l=document.createElement('li'),b=document.createElement('span'),c=document.createElement('span'),t=q===m,x=document.createElement('small'),v=!t&&q.ri&&!q.owari;l.className=t?'make':v?'seikou':'';b.textContent=q.name;x.textContent=t?'次はリベンジ（2倍）':v?'リベンジ成功！ 2倍':'';if(x.textContent)b.appendChild(x);c.textContent=t?'罰ゲーム':yen(morau(q));l.append(b,c);u.appendChild(l);if(q.hon)noko(q,t?0:morau(q))});RI[m.hon]=m.name;
-    $('yusho').textContent=m.name+'の負け！ 罰ゲームは…';$('batsu').textContent=BATSU[rnd(BATSU.length)];naru([330,262,196],.18);mise('juni');$('mata').focus()}
+    var m=P.filter(function(q){return q.owari==='hazure'})[0],z=P.filter(function(q){return q!==m}).sort(function(a,b){return morau(b)-morau(a)}),g=z.reduce(function(a,q){return a+morau(q)},0),u=$('junban');u.textContent='';
+    [m].concat(z).forEach(function(q){var l=document.createElement('li'),b=document.createElement('span'),c=document.createElement('span'),t=q===m,x=document.createElement('small'),v=!t&&q.ri&&!q.owari;l.className=t?'make':v?'seikou':'';b.textContent=q.name;x.textContent=t?'次はリベンジ（2倍）':v?'リベンジ成功！ 2倍':'';if(x.textContent)b.appendChild(x);c.textContent=t?'罰ゲーム':yen(morau(q));l.append(b,c);u.appendChild(l);if(q.hon)noko(q,t?-g:morau(q))});RI[m.hon]=m.name;
+    $('yusho').textContent=m.name+'の負け！ 罰ゲームは…';$('batsu').textContent=BATSU[rnd(BATSU.length)];$('harau').textContent='みんなに '+yen(g)+' 払う';naru([330,262,196],.18);mise('juni');$('mata').focus()}
   function noko(q,k){var d=new Date(),l=yomu().slice();l.push({n:q.name||'名前なし',k:k,t:(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)});kaku(l)}
   function mawasu(){
     if(s.busy)return;s.busy=true;botan([]);$('koe').textContent='ドキドキ…';
